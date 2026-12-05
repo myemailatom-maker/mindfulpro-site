@@ -10,14 +10,36 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
-    h1, h2 { font-family: 'Playfair Display', Georgia, serif; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f4ef;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(167, 201, 184, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(214, 204, 185, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(187, 212, 200, 0.25) 0%, transparent 55%),
+        linear-gradient(180deg, #faf8f4 0%, #f3efe8 55%, #ece7de 100%);
+      background-attachment: fixed;
+    }
+    h1, h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
   </style>
 </head>
-<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col antialiased">
+<body class="text-stone-800 min-h-screen flex flex-col antialiased relative overflow-x-hidden">
+
+  <!-- Soft Ambient Decorative Glows -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="w-96 h-96 rounded-full bg-emerald-200/25 blur-3xl absolute -top-24 -left-24"></div>
+    <div class="w-[28rem] h-[28rem] rounded-full bg-amber-100/40 blur-3xl absolute top-40 -right-28"></div>
+  </div>
 
   <!-- Navbar -->
-  <header class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-20">
+  <header class="bg-white/80 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-20">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
       <a href="#top" class="text-xl font-bold text-emerald-900 tracking-tight">MindfulPro</a>
       <nav class="flex items-center gap-6 text-sm font-medium text-stone-600">
@@ -30,17 +52,37 @@
 
   <main id="top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 space-y-16">
 
-    <!-- Hero -->
-    <section class="text-center max-w-2xl mx-auto space-y-4">
-      <span class="inline-block px-3.5 py-1 text-xs font-semibold tracking-wider uppercase bg-emerald-100/80 text-emerald-900 rounded-full">
-        Calm • Awareness • Clarity
-      </span>
-      <h1 class="text-3xl sm:text-5xl font-bold text-stone-900 leading-tight">
-        Bring Mindfulness &amp; Inner Calm Into Everyday Life
-      </h1>
-      <p class="text-stone-600 text-base sm:text-lg leading-relaxed font-normal">
-        Explore practical mindfulness insights, structured courses designed for modern living, and direct guidance whenever you are ready to begin.
-      </p>
+    <!-- Hero with Featured Meditating Woman Visual -->
+    <section class="glass-card border border-stone-200/80 rounded-3xl p-6 sm:p-10 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 text-center lg:text-left space-y-4">
+          <span class="inline-block px-3.5 py-1 text-xs font-semibold tracking-wider uppercase bg-emerald-100/80 text-emerald-900 rounded-full">
+            Calm • Awareness • Clarity
+          </span>
+          <h1 class="text-3xl sm:text-5xl font-bold text-stone-900 leading-tight">
+            Bring Mindfulness &amp; Inner Calm Into Everyday Life
+          </h1>
+          <p class="text-stone-600 text-base sm:text-lg leading-relaxed font-normal">
+            Explore practical mindfulness insights, structured courses designed for modern living, and direct guidance whenever you are ready to begin.
+          </p>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="relative rounded-2xl overflow-hidden border border-stone-200/80 shadow-md bg-stone-100">
+            <!-- Save the generated woman meditation image as assets/hero-meditation.jpg in your project folder -->
+            <img
+              src="assets/hero-meditation.jpg"
+              alt="Peaceful woman meditating in soft morning sunlight"
+              class="w-full h-64 sm:h-80 object-cover object-center"
+              onerror="this.style.display='none'; document.getElementById('heroImagePlaceholder').classList.remove('hidden');"
+            />
+            <div id="heroImagePlaceholder" class="hidden h-64 sm:h-80 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-emerald-50 to-amber-50/70 text-stone-600">
+              <p class="text-sm font-medium text-emerald-950">Place meditation image at <code class="px-1.5 py-0.5 bg-white rounded border border-stone-200">assets/hero-meditation.jpg</code></p>
+              <p class="text-xs text-stone-500 mt-1">Serene woman meditating in soft morning light</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Mindfulness Section -->
@@ -48,9 +90,9 @@
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Mindfulness Insights</h2>
-          <p class="text-sm text-stone-500 mt-1">Foundational perspectives for cultivating present-moment awareness</p>
+          <p class="text-sm text-stone-600 mt-1">Foundational perspectives for cultivating present-moment awareness</p>
         </div>
-        <button id="refreshDataBtn" class="text-xs font-medium px-3.5 py-2 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 transition">
+        <button id="refreshDataBtn" class="text-xs font-medium px-3.5 py-2 rounded-lg border border-stone-300 glass-card hover:bg-white text-stone-700 transition">
           Refresh Content
         </button>
       </div>
@@ -61,13 +103,13 @@
     <section id="courses" class="space-y-6">
       <div>
         <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Featured Courses</h2>
-        <p class="text-sm text-stone-500 mt-1">Guided programs to deepen focus, resilience, and emotional balance</p>
+        <p class="text-sm text-stone-600 mt-1">Guided programs to deepen focus, resilience, and emotional balance</p>
       </div>
       <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </section>
 
     <!-- Contact Section (Email, Telegram, LinkedIn) -->
-    <section id="contact" class="bg-white border border-stone-200 rounded-2xl p-6 sm:p-10 shadow-sm">
+    <section id="contact" class="glass-card border border-stone-200/80 rounded-2xl p-6 sm:p-10 shadow-sm">
       <div class="max-w-2xl space-y-2 mb-8">
         <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Get in Touch</h2>
         <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
@@ -77,21 +119,21 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <!-- Email -->
-        <a href="mailto:hello@mindfulpro.us" class="group p-5 rounded-xl border border-stone-200 hover:border-emerald-700 hover:bg-emerald-50/30 transition block">
+        <a href="mailto:hello@mindfulpro.us" class="group p-5 rounded-xl border border-stone-200/90 bg-white/75 hover:border-emerald-700 hover:bg-emerald-50/50 transition block">
           <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Email</div>
           <div class="mt-1.5 font-medium text-stone-900 group-hover:text-emerald-900 break-all">hello@mindfulpro.us</div>
           <p class="mt-1 text-xs text-stone-500">Send us an email anytime</p>
         </a>
 
         <!-- Telegram -->
-        <a href="https://t.me/mindfulpro_official" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-xl border border-stone-200 hover:border-emerald-700 hover:bg-emerald-50/30 transition block">
+        <a href="https://t.me/mindfulpro_official" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-xl border border-stone-200/90 bg-white/75 hover:border-emerald-700 hover:bg-emerald-50/50 transition block">
           <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Telegram</div>
           <div class="mt-1.5 font-medium text-stone-900 group-hover:text-emerald-900">@mindfulpro_official</div>
           <p class="mt-1 text-xs text-stone-500">Message us directly on Telegram</p>
         </a>
 
         <!-- LinkedIn -->
-        <a href="https://www.linkedin.com/company/mindfulpro" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-xl border border-stone-200 hover:border-emerald-700 hover:bg-emerald-50/30 transition block">
+        <a href="https://www.linkedin.com/company/mindfulpro" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-xl border border-stone-200/90 bg-white/75 hover:border-emerald-700 hover:bg-emerald-50/50 transition block">
           <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">LinkedIn</div>
           <div class="mt-1.5 font-medium text-stone-900 group-hover:text-emerald-900">MindfulPro on LinkedIn</div>
           <p class="mt-1 text-xs text-stone-500">Connect with our community</p>
@@ -102,7 +144,7 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-stone-200 py-6 text-center text-xs text-stone-500">
+  <footer class="bg-white/80 backdrop-blur-md border-t border-stone-200/80 py-6 text-center text-xs text-stone-500">
     © <span id="year"></span> MindfulPro. All rights reserved.
   </footer>
 
@@ -208,14 +250,14 @@
       const coursesGrid = document.getElementById('coursesGrid');
 
       topicsGrid.innerHTML = topics.map(t => `
-        <article class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-2.5">
+        <article class="glass-card p-6 rounded-2xl border border-stone-200/80 shadow-sm space-y-2.5">
           <h3 class="text-lg font-semibold text-emerald-950">${escapeHtml(t.title)}</h3>
           <p class="text-sm text-stone-600 leading-relaxed">${escapeHtml(t.summary)}</p>
         </article>
       `).join('');
 
       coursesGrid.innerHTML = courses.map(c => `
-        <article class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col justify-between space-y-5">
+        <article class="glass-card p-6 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between space-y-5">
           <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-medium">${escapeHtml(c.level || 'Course')}</span>
