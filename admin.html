@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindfulPro — Admin Inquiries</title>
+  <title>MindfulPro — Admin Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
         linear-gradient(180deg, #faf8f4 0%, #f3efe8 55%, #ece7de 100%);
       background-attachment: fixed;
     }
-    h1, h2 {
+    h1, h2, h3 {
       font-family: 'Playfair Display', Georgia, serif;
     }
     .glass-card {
@@ -45,7 +45,7 @@
       <div class="space-y-1">
         <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Admin Portal</span>
         <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">Sign In</h1>
-        <p class="text-sm text-stone-600">Access submitted inquiries for MindfulPro.</p>
+        <p class="text-sm text-stone-600">Manage inquiries and courses for MindfulPro.</p>
       </div>
 
       <form id="loginForm" class="space-y-4">
@@ -70,29 +70,107 @@
       </form>
     </section>
 
-    <!-- Inquiries Dashboard (Hidden until authenticated) -->
-    <section id="dashboardSection" class="hidden space-y-6">
-      <div class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+    <!-- Authenticated Dashboard -->
+    <div id="dashboardSection" class="hidden space-y-8">
+
+      <!-- Top Bar -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">Inquiries</h1>
+          <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">Admin Dashboard</h1>
           <p id="adminUserLabel" class="text-xs text-stone-600 mt-1"></p>
         </div>
 
         <div class="flex items-center gap-2.5">
-          <button id="refreshBtn" type="button"
+          <button id="refreshAllBtn" type="button"
             class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
-            Refresh
+            Refresh All
           </button>
           <button id="logoutBtn" type="button"
             class="px-3.5 py-2 text-xs font-medium rounded-lg bg-stone-800 hover:bg-stone-900 text-white transition">
             Sign Out
           </button>
         </div>
-      </div>
+      </section>
 
-      <p id="listStatus" class="text-xs text-stone-600"></p>
-      <div id="inquiriesList" class="space-y-4"></div>
-    </section>
+      <!-- Courses Manager -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/70 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Manage Courses</h2>
+            <p class="text-xs text-stone-600 mt-0.5">Add, edit, or delete courses displayed on the main site.</p>
+          </div>
+          <button id="refreshCoursesBtn" type="button"
+            class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+            Refresh Courses
+          </button>
+        </div>
+
+        <!-- Add / Edit Course Form -->
+        <form id="courseForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-stone-50/80 border border-stone-200/80 rounded-xl p-4">
+          <input type="hidden" id="courseId" value="" />
+
+          <div class="sm:col-span-2">
+            <label for="courseTitle" class="block text-xs font-medium text-stone-700 mb-1">Course Title *</label>
+            <input id="courseTitle" type="text" required placeholder="e.g., Mindful Breath Foundations"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div>
+            <label for="courseLevel" class="block text-xs font-medium text-stone-700 mb-1">Level</label>
+            <input id="courseLevel" type="text" placeholder="e.g., Beginner"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div>
+            <label for="courseDuration" class="block text-xs font-medium text-stone-700 mb-1">Duration</label>
+            <input id="courseDuration" type="text" placeholder="e.g., 4 Weeks"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="courseDescription" class="block text-xs font-medium text-stone-700 mb-1">Description *</label>
+            <textarea id="courseDescription" rows="3" required placeholder="Short summary of the course..."
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700"></textarea>
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+            <p id="courseFormStatus" class="text-xs text-stone-600"></p>
+            <div class="flex items-center gap-2">
+              <button id="cancelEditCourseBtn" type="button"
+                class="hidden px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 transition">
+                Cancel Edit
+              </button>
+              <button id="saveCourseBtn" type="submit"
+                class="px-4 py-2 text-xs font-medium rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white transition">
+                Add Course
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Courses List -->
+        <p id="coursesListStatus" class="text-xs text-stone-600"></p>
+        <div id="coursesAdminList" class="space-y-3"></div>
+      </section>
+
+      <!-- Inquiries Viewer -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/70 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Submitted Inquiries</h2>
+            <p class="text-xs text-stone-600 mt-0.5">Messages sent through the site inquiry form.</p>
+          </div>
+          <button id="refreshInquiriesBtn" type="button"
+            class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+            Refresh Inquiries
+          </button>
+        </div>
+
+        <p id="inquiriesStatus" class="text-xs text-stone-600"></p>
+        <div id="inquiriesList" class="space-y-4"></div>
+      </section>
+
+    </div>
 
   </main>
 
@@ -102,14 +180,32 @@
 
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    // Auth & layout elements
     const loginSection = document.getElementById('loginSection');
     const dashboardSection = document.getElementById('dashboardSection');
     const loginForm = document.getElementById('loginForm');
     const loginBtn = document.getElementById('loginBtn');
     const loginError = document.getElementById('loginError');
     const adminUserLabel = document.getElementById('adminUserLabel');
-    const listStatus = document.getElementById('listStatus');
+
+    // Inquiries elements
+    const inquiriesStatus = document.getElementById('inquiriesStatus');
     const inquiriesList = document.getElementById('inquiriesList');
+
+    // Course elements
+    const courseForm = document.getElementById('courseForm');
+    const courseIdInput = document.getElementById('courseId');
+    const courseTitleInput = document.getElementById('courseTitle');
+    const courseLevelInput = document.getElementById('courseLevel');
+    const courseDurationInput = document.getElementById('courseDuration');
+    const courseDescriptionInput = document.getElementById('courseDescription');
+    const saveCourseBtn = document.getElementById('saveCourseBtn');
+    const cancelEditCourseBtn = document.getElementById('cancelEditCourseBtn');
+    const courseFormStatus = document.getElementById('courseFormStatus');
+    const coursesListStatus = document.getElementById('coursesListStatus');
+    const coursesAdminList = document.getElementById('coursesAdminList');
+
+    const cachedCoursesMap = new Map();
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -119,14 +215,19 @@
         .replace(/"/g, '&quot;');
     }
 
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
     function formatDate(isoString) {
       if (!isoString) return '';
       const date = new Date(isoString);
       return Number.isNaN(date.getTime()) ? isoString : date.toLocaleString();
     }
 
+    // --- Inquiries ---
     async function loadInquiries() {
-      listStatus.textContent = 'Loading inquiries...';
+      inquiriesStatus.textContent = 'Loading inquiries...';
       inquiriesList.innerHTML = '';
 
       const { data, error } = await db
@@ -136,9 +237,9 @@
         .limit(50);
 
       if (error) {
-        listStatus.textContent = '';
+        inquiriesStatus.textContent = '';
         inquiriesList.innerHTML = `
-          <div class="glass-card border border-red-200 rounded-2xl p-6 text-sm text-red-700">
+          <div class="border border-red-200 bg-red-50/70 rounded-xl p-4 text-xs text-red-700">
             Unable to load inquiries: ${escapeHtml(error.message)}
           </div>
         `;
@@ -146,22 +247,22 @@
       }
 
       if (!data || data.length === 0) {
-        listStatus.textContent = '0 inquiries found.';
+        inquiriesStatus.textContent = '0 inquiries found.';
         inquiriesList.innerHTML = `
-          <div class="glass-card border border-stone-200/80 rounded-2xl p-8 text-center text-sm text-stone-600">
+          <div class="border border-stone-200/80 rounded-xl p-6 text-center text-xs text-stone-600">
             No inquiries yet.
           </div>
         `;
         return;
       }
 
-      listStatus.textContent = `${data.length} inquiry${data.length === 1 ? '' : 'ies'} loaded.`;
+      inquiriesStatus.textContent = `${data.length} inquiry${data.length === 1 ? '' : 'ies'} loaded.`;
 
       inquiriesList.innerHTML = data.map(item => `
-        <article class="glass-card border border-stone-200/80 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <article class="border border-stone-200/80 bg-white/80 rounded-xl p-4 sm:p-5 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="text-lg font-semibold text-stone-900">${escapeHtml(item.sender_name)}</h2>
+              <h3 class="text-base font-semibold text-stone-900">${escapeHtml(item.sender_name)}</h3>
               <p class="text-xs font-medium text-emerald-800">${escapeHtml(item.contact_info)}</p>
             </div>
             <div class="text-right text-xs text-stone-500">
@@ -169,15 +270,175 @@
               <span>${escapeHtml(formatDate(item.created_at))}</span>
             </div>
           </div>
-          <p class="text-sm text-stone-700 whitespace-pre-line leading-relaxed border-t border-stone-200/70 pt-3">${escapeHtml(item.message)}</p>
+          <p class="text-sm text-stone-700 whitespace-pre-line leading-relaxed border-t border-stone-200/70 pt-2.5">${escapeHtml(item.message)}</p>
         </article>
       `).join('');
     }
 
+    // --- Courses CRUD ---
+    function resetCourseForm() {
+      courseIdInput.value = '';
+      courseForm.reset();
+      saveCourseBtn.textContent = 'Add Course';
+      cancelEditCourseBtn.classList.add('hidden');
+      courseFormStatus.textContent = '';
+    }
+
+    function startEditCourse(id) {
+      const course = cachedCoursesMap.get(String(id));
+      if (!course) return;
+
+      courseIdInput.value = course.id;
+      courseTitleInput.value = course.title || '';
+      courseLevelInput.value = course.level || '';
+      courseDurationInput.value = course.duration_text || '';
+      courseDescriptionInput.value = course.description || '';
+
+      saveCourseBtn.textContent = 'Update Course';
+      cancelEditCourseBtn.classList.remove('hidden');
+      courseFormStatus.textContent = `Editing: ${course.title}`;
+      courseForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function deleteCourse(id, title) {
+      const confirmed = window.confirm(`Delete course "${title}"?`);
+      if (!confirmed) return;
+
+      courseFormStatus.textContent = 'Deleting course...';
+
+      const { error } = await db
+        .from('courses')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        courseFormStatus.textContent = `Delete failed: ${error.message}`;
+        return;
+      }
+
+      if (String(courseIdInput.value) === String(id)) {
+        resetCourseForm();
+      }
+      courseFormStatus.textContent = 'Course deleted.';
+      await loadCoursesAdmin();
+    }
+
+    async function loadCoursesAdmin() {
+      coursesListStatus.textContent = 'Loading courses...';
+      coursesAdminList.innerHTML = '';
+      cachedCoursesMap.clear();
+
+      const { data, error } = await db
+        .from('courses')
+        .select('id, title, level, duration_text, description, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        coursesListStatus.textContent = '';
+        coursesAdminList.innerHTML = `
+          <div class="border border-red-200 bg-red-50/70 rounded-xl p-4 text-xs text-red-700">
+            Unable to load courses: ${escapeHtml(error.message)}
+          </div>
+        `;
+        return;
+      }
+
+      if (!data || data.length === 0) {
+        coursesListStatus.textContent = '0 courses found.';
+        coursesAdminList.innerHTML = `
+          <div class="border border-stone-200/80 rounded-xl p-6 text-center text-xs text-stone-600">
+            No courses yet. Use the form above to add one.
+          </div>
+        `;
+        return;
+      }
+
+      coursesListStatus.textContent = `${data.length} course${data.length === 1 ? '' : 's'}.`;
+
+      for (const c of data) {
+        cachedCoursesMap.set(String(c.id), c);
+      }
+
+      coursesAdminList.innerHTML = data.map(c => `
+        <div class="border border-stone-200/80 bg-white/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-semibold text-stone-900">${escapeHtml(c.title)}</h3>
+              ${c.level ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-medium">${escapeHtml(c.level)}</span>` : ''}
+              ${c.duration_text ? `<span class="text-[11px] text-stone-500">${escapeHtml(c.duration_text)}</span>` : ''}
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed whitespace-pre-line">${escapeHtml(c.description)}</p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="startEditCourse('${escapeAttr(String(c.id))}')"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+              Edit
+            </button>
+            <button type="button" onclick="deleteCourse('${escapeAttr(String(c.id))}', '${escapeAttr(c.title)}')"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    courseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      courseFormStatus.textContent = '';
+      saveCourseBtn.disabled = true;
+
+      const payload = {
+        title: courseTitleInput.value.trim(),
+        level: courseLevelInput.value.trim() || null,
+        duration_text: courseDurationInput.value.trim() || null,
+        description: courseDescriptionInput.value.trim(),
+      };
+
+      const existingId = courseIdInput.value.trim();
+      let error = null;
+
+      if (existingId) {
+        const res = await db
+          .from('courses')
+          .update(payload)
+          .eq('id', existingId);
+        error = res.error;
+      } else {
+        const res = await db
+          .from('courses')
+          .insert(payload);
+        error = res.error;
+      }
+
+      saveCourseBtn.disabled = false;
+
+      if (error) {
+        courseFormStatus.textContent = `Save failed: ${error.message}`;
+        return;
+      }
+
+      courseFormStatus.textContent = existingId ? 'Course updated.' : 'Course added.';
+      resetCourseForm();
+      await loadCoursesAdmin();
+    });
+
+    cancelEditCourseBtn.addEventListener('click', resetCourseForm);
+    document.getElementById('refreshCoursesBtn').addEventListener('click', loadCoursesAdmin);
+    document.getElementById('refreshInquiriesBtn').addEventListener('click', loadInquiries);
+    document.getElementById('refreshAllBtn').addEventListener('click', () => {
+      loadCoursesAdmin();
+      loadInquiries();
+    });
+
+    // --- Auth Flow ---
     function showAuthenticatedView(user) {
       loginSection.classList.add('hidden');
       dashboardSection.classList.remove('hidden');
       adminUserLabel.textContent = `Signed in as ${user.email}`;
+      loadCoursesAdmin();
       loadInquiries();
     }
 
@@ -185,7 +446,10 @@
       dashboardSection.classList.add('hidden');
       loginSection.classList.remove('hidden');
       inquiriesList.innerHTML = '';
-      listStatus.textContent = '';
+      inquiriesStatus.textContent = '';
+      coursesAdminList.innerHTML = '';
+      coursesListStatus.textContent = '';
+      resetCourseForm();
     }
 
     loginForm.addEventListener('submit', async (e) => {
@@ -212,14 +476,11 @@
       }
     });
 
-    document.getElementById('refreshBtn').addEventListener('click', loadInquiries);
-
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await db.auth.signOut();
       showLoginView();
     });
 
-    // Restore existing session on page load if already signed in
     db.auth.getSession().then(({ data }) => {
       if (data.session?.user) {
         showAuthenticatedView(data.session.user);
