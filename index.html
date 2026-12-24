@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindfulPro — Mindfulness & Courses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f4ef;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(167, 201, 184, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(214, 204, 185, 0.42) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(187, 212, 200, 0.25) 0%, transparent 55%),
+        linear-gradient(180deg, #faf8f4 0%, #f3efe8 55%, #ece7de 100%);
+      background-attachment: fixed;
+    }
+    h1, h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="text-stone-800 min-h-screen flex flex-col antialiased relative overflow-x-hidden">
+
+  <!-- Soft Ambient Decorative Glows -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div class="w-96 h-96 rounded-full bg-emerald-200/25 blur-3xl absolute -top-24 -left-24"></div>
+    <div class="w-[28rem] h-[28rem] rounded-full bg-amber-100/40 blur-3xl absolute top-40 -right-28"></div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a id="siteBrandName" href="#top" class="text-xl font-bold text-emerald-900 tracking-tight">MindfulPro</a>
+      <nav class="flex items-center gap-6 text-sm font-medium text-stone-600">
+        <a href="#mindfulness" class="hover:text-emerald-800 transition-colors">Mindfulness</a>
+        <a href="#courses" class="hover:text-emerald-800 transition-colors">Courses</a>
+        <a href="#contact" class="hover:text-emerald-800 transition-colors">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-12 space-y-16">
+
+    <!-- Hero with Featured Meditating Woman Visual -->
+    <section class="glass-card border border-stone-200/80 rounded-3xl p-6 sm:p-10 shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-6 text-center lg:text-left space-y-4">
+          <span id="heroBadge" class="inline-block px-3.5 py-1 text-xs font-semibold tracking-wider uppercase bg-emerald-100/80 text-emerald-900 rounded-full">
+            Calm • Awareness • Clarity
+          </span>
+          <h1 id="heroTitle" class="text-3xl sm:text-5xl font-bold text-stone-900 leading-tight">
+            Bring Mindfulness &amp; Inner Calm Into Everyday Life
+          </h1>
+          <p id="heroSubtitle" class="text-stone-600 text-base sm:text-lg leading-relaxed font-normal">
+            Explore practical mindfulness insights, structured courses designed for modern living, and direct guidance whenever you are ready to begin.
+          </p>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="relative rounded-2xl overflow-hidden border border-stone-200/80 shadow-md bg-stone-100">
+            <img
+              src="assets/hero-meditation.jpg"
+              alt="Peaceful woman meditating in soft morning sunlight"
+              class="w-full h-64 sm:h-80 object-cover object-center"
+              onerror="this.style.display='none'; document.getElementById('heroImagePlaceholder').classList.remove('hidden');"
+            />
+            <div id="heroImagePlaceholder" class="hidden h-64 sm:h-80 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-emerald-50 to-amber-50/70 text-stone-600">
+              <p class="text-sm font-medium text-emerald-950">Place meditation image at <code class="px-1.5 py-0.5 bg-white rounded border border-stone-200">assets/hero-meditation.jpg</code></p>
+              <p class="text-xs text-stone-500 mt-1">Serene woman meditating in soft morning light</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mindfulness Section -->
+    <section id="mindfulness" class="space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Mindfulness Insights</h2>
+          <p class="text-sm text-stone-600 mt-1">Foundational perspectives for cultivating present-moment awareness</p>
+        </div>
+        <button id="refreshDataBtn" class="text-xs font-medium px-3.5 py-2 rounded-lg border border-stone-300 glass-card hover:bg-white text-stone-700 transition">
+          Refresh Content
+        </button>
+      </div>
+      <div id="topicsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- Courses Section -->
+    <section id="courses" class="space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Featured Courses</h2>
+        <p class="text-sm text-stone-600 mt-1">Guided programs to deepen focus, resilience, and emotional balance</p>
+      </div>
+      <div id="coursesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="glass-card border border-stone-200/80 rounded-2xl p-6 sm:p-10 shadow-sm">
+      <div class="max-w-2xl space-y-2 mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">Get in Touch</h2>
+        <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+          Have questions about our courses or private sessions? Reach out through any of the channels below, or send us a direct note using the chat box in the bottom-right corner.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <a href="mailto:hello@mindfulpro.us" class="group p-5 rounded-xl border border-stone-200/90 bg-white/75 hover:border-emerald-700 hover:bg-emerald-50/50 transition block">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Email</div>
+          <div class="mt-1.5 font-medium text-stone-900 group-hover:text-emerald-900 break-all">hello@mindfulpro.us</div>
+          <p class="mt-1 text-xs text-stone-500">Send us an email anytime</p>
+        </a>
+
+        <a href="https://t.me/mindfulpro_official" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-xl border border-stone-200/90 bg-white/75 hover:border-emerald-700 hover:bg-emerald-50/50 transition block">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Telegram</div>
+          <div class="mt-1.5 font-medium text-stone-900 group-hover:text-emerald-900">@mindfulpro_official</div>
+          <p class="mt-1 text-xs text-stone-500">Message us directly on Telegram</p>
+        </a>
+
+        <a href="https://www.linkedin.com/company/mindfulpro" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-xl border border-stone-200/90 bg-white/75 hover:border-emerald-700 hover:bg-emerald-50/50 transition block">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">LinkedIn</div>
+          <div class="mt-1.5 font-medium text-stone-900 group-hover:text-emerald-900">MindfulPro on LinkedIn</div>
+          <p class="mt-1 text-xs text-stone-500">Connect with our community</p>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white/80 backdrop-blur-md border-t border-stone-200/80 py-6 text-center text-xs text-stone-500">
+    © <span id="year"></span> MindfulPro. All rights reserved.
+  </footer>
+
+  <!-- Floating Support / Inquiry Chat Box -->
+  <div class="fixed bottom-5 right-5 z-30">
+    <button id="chatToggleBtn"
+      class="flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-800 text-white shadow-lg hover:bg-emerald-900 transition text-sm font-medium">
+      <span>💬</span>
+      <span>Message Us</span>
+    </button>
+
+    <div id="chatPanel"
+      class="hidden mt-3 w-80 sm:w-96 bg-white border border-stone-200 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-sm">Support &amp; Course Inquiry</h3>
+          <p class="text-[11px] text-emerald-100">Leave a message and we will get back to you soon</p>
+        </div>
+        <button id="chatCloseBtn" aria-label="Close chat" class="text-emerald-100 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <form id="inquiryForm" class="p-4 space-y-3.5">
+        <input type="text" name="website_hp" id="website_hp" class="hidden" tabindex="-1" autocomplete="off" />
+
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Your Name *</label>
+          <input type="text" id="senderName" required maxlength="100" placeholder="e.g., Alex Morgan"
+            class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Email, Telegram, or Phone *</label>
+          <input type="text" id="contactInfo" required maxlength="150" placeholder="e.g., alex@example.com or @username"
+            class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-stone-700 mb-1">Message / Inquiry *</label>
+          <textarea id="inquiryMessage" required rows="3" maxlength="1000" placeholder="How can we help you?"
+            class="w-full px-3 py-2 text-sm border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700"></textarea>
+        </div>
+
+        <button id="sendInquiryBtn" type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-800 text-white text-sm font-medium hover:bg-emerald-900 transition">
+          Send Message
+        </button>
+
+        <p id="inquiryStatus" class="text-xs text-center min-h-[1rem]"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const SUPABASE_URL = 'https://gkzeziivwjrvyaoddjio.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_RW3sE2r9SJV-VXPrmDwttQ_7SO3UNJD';
+
+    const hasSupabaseConfig =
+      SUPABASE_URL &&
+      SUPABASE_ANON_KEY &&
+      SUPABASE_URL.startsWith('https://');
+
+    const db = hasSupabaseConfig
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const CACHE_KEY = 'mindfulpro_content_en_v3';
+    const CACHE_TTL = 6 * 60 * 60 * 1000;
+
+    const fallbackSettings = {
+      brand_name: 'MindfulPro',
+      hero_badge: 'Calm • Awareness • Clarity',
+      hero_title: 'Bring Mindfulness & Inner Calm Into Everyday Life',
+      hero_subtitle: 'Explore practical mindfulness insights, structured courses designed for modern living, and direct guidance whenever you are ready to begin.'
+    };
+
+    const fallbackTopics = [
+      {
+        title: 'Anchoring in the Present Moment',
+        summary: 'Step out of autopilot and return gently to what is happening right now—without judgment or distraction.',
+        youtube_url: 'https://www.youtube.com/watch?v=QxB7OzgOobw&list=PL9yyn5ExwJwHK9HfjtAlPjce59egoJiAM&index=8',
+        youtube_label: 'Listen to Mindful Sound'
+      },
+      {
+        title: 'Everyday Stress Reset',
+        summary: 'Notice early signs of tension during a busy workday and restore clarity with a few conscious, unhurried breaths.',
+        youtube_url: 'https://www.youtube.com/watch?v=tbnxlhiQFvo',
+        youtube_label: 'Listen to Mindful Sound'
+      }
+    ];
+
+    const fallbackCourses = [
+      {
+        title: 'Mindfulness Foundations (4-Week Program)',
+        level: 'Beginner',
+        duration_text: '4 Weeks • Weekly Live Sessions',
+        description: 'Build a sustainable daily mindfulness practice with core attention training, guided reflections, and practical habits.'
+      },
+      {
+        title: 'Mindful Focus & Calm at Work',
+        level: 'All Levels',
+        duration_text: '2 Weeks • Self-Paced',
+        description: 'Designed for busy professionals seeking sharper focus, healthier boundaries, and steady calm under pressure.'
+      }
+    ];
+
+    function getYouTubeId(url) {
+      if (!url) return null;
+      const match = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function applySiteSettings(settings) {
+      const s = { ...fallbackSettings, ...(settings || {}) };
+      document.getElementById('siteBrandName').textContent = s.brand_name;
+      document.getElementById('heroBadge').textContent = s.hero_badge;
+      document.getElementById('heroTitle').textContent = s.hero_title;
+      document.getElementById('heroSubtitle').textContent = s.hero_subtitle;
+    }
+
+    function renderContent(topics, courses) {
+      const topicsGrid = document.getElementById('topicsGrid');
+      const coursesGrid = document.getElementById('coursesGrid');
+
+      topicsGrid.innerHTML = topics.map(t => {
+        const videoId = getYouTubeId(t.youtube_url);
+        const thumbUrl = videoId ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : null;
+        const labelText = escapeHtml(t.youtube_label || 'Listen to Mindful Sound');
+
+        const youtubePreviewHtml = (t.youtube_url && thumbUrl) ? `
+          <a href="${escapeHtml(t.youtube_url)}" target="_blank" rel="noopener noreferrer"
+            class="mt-4 flex items-center gap-3 p-2.5 rounded-xl border border-stone-200/80 bg-stone-50/80 hover:bg-emerald-50/60 hover:border-emerald-300 transition group">
+            <div class="relative w-28 h-16 shrink-0 rounded-lg overflow-hidden bg-stone-200 shadow-sm">
+              <img src="${thumbUrl}" alt="Mindful sound video preview" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute inset-0 bg-black/25 flex items-center justify-center">
+                <span class="w-7 h-7 rounded-full bg-white/90 text-emerald-900 flex items-center justify-center text-xs shadow">&#9658;</span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-emerald-900 group-hover:underline truncate">${labelText}</p>
+              <p class="text-[11px] text-stone-500 mt-0.5">Watch on YouTube &rarr;</p>
+            </div>
+          </a>
+        ` : '';
+
+        return `
+          <article class="glass-card p-6 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <h3 class="text-lg font-semibold text-emerald-950">${escapeHtml(t.title)}</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">${escapeHtml(t.summary)}</p>
+            </div>
+            ${youtubePreviewHtml}
+          </article>
+        `;
+      }).join('');
+
+      coursesGrid.innerHTML = courses.map(c => `
+        <article class="glass-card p-6 rounded-2xl border border-stone-200/80 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-medium">${escapeHtml(c.level || 'Course')}</span>
+              <span class="text-xs text-stone-500">${escapeHtml(c.duration_text || '')}</span>
+            </div>
+            <h3 class="text-lg font-semibold text-stone-900">${escapeHtml(c.title)}</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">${escapeHtml(c.description)}</p>
+          </div>
+          <div>
+            <button type="button" onclick="openChatWithCourse('${escapeJs(c.title)}')"
+              class="text-xs font-semibold text-emerald-800 hover:text-emerald-950 hover:underline">
+              Inquire About This Course &rarr;
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+      return String(str ?? '').replace(/'/g, "\\'");
+    }
+
+    async function loadPageData(forceRefresh = false) {
+      if (!forceRefresh) {
+        try {
+          const cached = localStorage.getItem(CACHE_KEY);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Date.now() - parsed.savedAt < CACHE_TTL && parsed.topics && parsed.courses) {
+              applySiteSettings(parsed.settings);
+              renderContent(parsed.topics, parsed.courses);
+              return;
+            }
+          }
+        } catch {}
+      }
+
+      if (!db) {
+        applySiteSettings(fallbackSettings);
+        renderContent(fallbackTopics, fallbackCourses);
+        return;
+      }
+
+      const [settingsRes, topicsRes, coursesRes] = await Promise.all([
+        db.from('site_settings').select('brand_name, hero_badge, hero_title, hero_subtitle').eq('id', 1).maybeSingle(),
+        db.from('mindfulness_topics').select('id, title, summary, youtube_url, youtube_label, created_at').order('created_at', { ascending: false }).limit(10),
+        db.from('courses').select('id, title, level, duration_text, description, created_at').order('created_at', { ascending: false }).limit(10)
+      ]);
+
+      const settings = settingsRes.data || fallbackSettings;
+      const topics = topicsRes.error || !topicsRes.data?.length ? fallbackTopics : topicsRes.data;
+      const courses = coursesRes.error || !coursesRes.data?.length ? fallbackCourses : coursesRes.data;
+
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          settings,
+          topics,
+          courses
+        }));
+      } catch {}
+
+      applySiteSettings(settings);
+      renderContent(topics, courses);
+    }
+
+    const chatPanel = document.getElementById('chatPanel');
+    const chatToggleBtn = document.getElementById('chatToggleBtn');
+    const chatCloseBtn = document.getElementById('chatCloseBtn');
+
+    function setChatOpen(isOpen) {
+      chatPanel.classList.toggle('hidden', !isOpen);
+    }
+
+    chatToggleBtn.addEventListener('click', () => {
+      setChatOpen(chatPanel.classList.contains('hidden'));
+    });
+
+    chatCloseBtn.addEventListener('click', () => setChatOpen(false));
+
+    window.openChatWithCourse = function(courseTitle) {
+      setChatOpen(true);
+      const msgEl = document.getElementById('inquiryMessage');
+      if (!msgEl.value.trim()) {
+        msgEl.value = `Hi, I would like to learn more about the "${courseTitle}" course.`;
+      }
+      msgEl.focus();
+    };
+
+    const inquiryForm = document.getElementById('inquiryForm');
+    const inquiryStatus = document.getElementById('inquiryStatus');
+    const sendInquiryBtn = document.getElementById('sendInquiryBtn');
+
+    inquiryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (document.getElementById('website_hp').value.trim() !== '') {
+        inquiryStatus.className = 'text-xs text-center text-emerald-700';
+        inquiryStatus.textContent = 'Thank you! Your message has been sent.';
+        inquiryForm.reset();
+        return;
+      }
+
+      const senderName = document.getElementById('senderName').value.trim();
+      const contactInfo = document.getElementById('contactInfo').value.trim();
+      const message = document.getElementById('inquiryMessage').value.trim();
+
+      if (!senderName || !contactInfo || !message) return;
+
+      if (!db) {
+        inquiryStatus.className = 'text-xs text-center text-amber-700';
+        inquiryStatus.textContent = 'Supabase configuration is missing.';
+        inquiryForm.reset();
+        return;
+      }
+
+      sendInquiryBtn.disabled = true;
+      sendInquiryBtn.textContent = 'Sending...';
+      inquiryStatus.textContent = '';
+
+      const { error } = await db.from('inquiries').insert([
+        { sender_name: senderName, contact_info: contactInfo, message: message }
+      ]);
+
+      sendInquiryBtn.disabled = false;
+      sendInquiryBtn.textContent = 'Send Message';
+
+      if (error) {
+        inquiryStatus.className = 'text-xs text-center text-red-600';
+        inquiryStatus.textContent = 'Unable to send message: ' + error.message;
+        return;
+      }
+
+      inquiryStatus.className = 'text-xs text-center text-emerald-800 font-medium';
+      inquiryStatus.textContent = 'Thank you for reaching out! We have received your message.';
+      inquiryForm.reset();
+    });
+
+    document.getElementById('refreshDataBtn').addEventListener('click', () => loadPageData(true));
+    loadPageData();
+  </script>
+</body>
+</html>
