@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindfulPro — Admin Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f4ef;
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(167, 201, 184, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(214, 204, 185, 0.42) 0%, transparent 48%),
+        linear-gradient(180deg, #faf8f4 0%, #f3efe8 55%, #ece7de 100%);
+      background-attachment: fixed;
+    }
+    h1, h2, h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="text-stone-800 min-h-screen flex flex-col antialiased">
+
+  <header class="bg-white/80 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold text-emerald-900 tracking-tight">MindfulPro</a>
+      <a href="index.html" class="text-sm font-medium text-stone-600 hover:text-emerald-800">&larr; Back to Site</a>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10">
+
+    <!-- Login Card -->
+    <section id="loginSection" class="glass-card border border-stone-200/80 rounded-2xl p-6 sm:p-8 max-w-md mx-auto shadow-sm space-y-5">
+      <div class="space-y-1">
+        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Admin Portal</span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">Sign In</h1>
+        <p class="text-sm text-stone-600">Manage header text, insights, courses, and inquiries.</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label for="adminEmail" class="block text-xs font-medium text-stone-700 mb-1">Email</label>
+          <input id="adminEmail" type="email" required autocomplete="email"
+            class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+        </div>
+
+        <div>
+          <label for="adminPassword" class="block text-xs font-medium text-stone-700 mb-1">Password</label>
+          <input id="adminPassword" type="password" required autocomplete="current-password"
+            class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+        </div>
+
+        <button id="loginBtn" type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-800 text-white text-sm font-medium hover:bg-emerald-900 transition">
+          Sign In
+        </button>
+
+        <p id="loginError" class="text-xs text-red-600 min-h-[1rem]"></p>
+      </form>
+    </section>
+
+    <!-- Authenticated Dashboard -->
+    <div id="dashboardSection" class="hidden space-y-8">
+
+      <!-- Top Bar -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-bold text-stone-900">Admin Dashboard</h1>
+          <p id="adminUserLabel" class="text-xs text-stone-600 mt-1"></p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="refreshAllBtn" type="button"
+            class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+            Refresh All
+          </button>
+          <button id="logoutBtn" type="button"
+            class="px-3.5 py-2 text-xs font-medium rounded-lg bg-stone-800 hover:bg-stone-900 text-white transition">
+            Sign Out
+          </button>
+        </div>
+      </section>
+
+      <!-- Header & Hero Text Settings -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="border-b border-stone-200/70 pb-4">
+          <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Header &amp; Hero Text</h2>
+          <p class="text-xs text-stone-600 mt-0.5">Edit the top brand name and hero banner text displayed on the main site.</p>
+        </div>
+
+        <form id="settingsForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-stone-50/80 border border-stone-200/80 rounded-xl p-4">
+          <div>
+            <label for="settingBrandName" class="block text-xs font-medium text-stone-700 mb-1">Navbar Brand Name *</label>
+            <input id="settingBrandName" type="text" required placeholder="MindfulPro"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div>
+            <label for="settingHeroBadge" class="block text-xs font-medium text-stone-700 mb-1">Hero Badge Text</label>
+            <input id="settingHeroBadge" type="text" placeholder="Calm • Awareness • Clarity"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="settingHeroTitle" class="block text-xs font-medium text-stone-700 mb-1">Hero Main Title *</label>
+            <input id="settingHeroTitle" type="text" required
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="settingHeroSubtitle" class="block text-xs font-medium text-stone-700 mb-1">Hero Subtitle *</label>
+            <textarea id="settingHeroSubtitle" rows="2" required
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700"></textarea>
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+            <p id="settingsStatus" class="text-xs text-stone-600"></p>
+            <button id="saveSettingsBtn" type="submit"
+              class="px-4 py-2 text-xs font-medium rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white transition">
+              Save Header Text
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Mindfulness Insights Manager -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/70 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Manage Mindfulness Insights</h2>
+            <p class="text-xs text-stone-600 mt-0.5">Add insights with optional YouTube mindful sound links and preview thumbnails.</p>
+          </div>
+          <button id="refreshTopicsBtn" type="button"
+            class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+            Refresh Insights
+          </button>
+        </div>
+
+        <form id="topicForm" class="grid grid-cols-1 gap-4 bg-stone-50/80 border border-stone-200/80 rounded-xl p-4">
+          <input type="hidden" id="topicId" value="" />
+
+          <div>
+            <label for="topicTitle" class="block text-xs font-medium text-stone-700 mb-1">Insight Title *</label>
+            <input id="topicTitle" type="text" required placeholder="e.g., Anchoring in the Present Moment"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div>
+            <label for="topicSummary" class="block text-xs font-medium text-stone-700 mb-1">Summary *</label>
+            <textarea id="topicSummary" rows="2" required placeholder="Short mindfulness insight..."
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700"></textarea>
+          </div>
+
+          <div>
+            <label for="topicYoutubeUrl" class="block text-xs font-medium text-stone-700 mb-1">YouTube Link (Optional)</label>
+            <input id="topicYoutubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <p id="topicFormStatus" class="text-xs text-stone-600"></p>
+            <div class="flex items-center gap-2">
+              <button id="cancelEditTopicBtn" type="button"
+                class="hidden px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 transition">
+                Cancel Edit
+              </button>
+              <button id="saveTopicBtn" type="submit"
+                class="px-4 py-2 text-xs font-medium rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white transition">
+                Add Insight
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <p id="topicsListStatus" class="text-xs text-stone-600"></p>
+        <div id="topicsAdminList" class="space-y-3"></div>
+      </section>
+
+      <!-- Courses Manager -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/70 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Manage Courses</h2>
+            <p class="text-xs text-stone-600 mt-0.5">Add, edit, or delete courses displayed on the main site.</p>
+          </div>
+          <button id="refreshCoursesBtn" type="button"
+            class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+            Refresh Courses
+          </button>
+        </div>
+
+        <form id="courseForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-stone-50/80 border border-stone-200/80 rounded-xl p-4">
+          <input type="hidden" id="courseId" value="" />
+
+          <div class="sm:col-span-2">
+            <label for="courseTitle" class="block text-xs font-medium text-stone-700 mb-1">Course Title *</label>
+            <input id="courseTitle" type="text" required placeholder="e.g., Mindful Breath Foundations"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div>
+            <label for="courseLevel" class="block text-xs font-medium text-stone-700 mb-1">Level</label>
+            <input id="courseLevel" type="text" placeholder="e.g., Beginner"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div>
+            <label for="courseDuration" class="block text-xs font-medium text-stone-700 mb-1">Duration</label>
+            <input id="courseDuration" type="text" placeholder="e.g., 4 Weeks"
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="courseDescription" class="block text-xs font-medium text-stone-700 mb-1">Description *</label>
+            <textarea id="courseDescription" rows="3" required placeholder="Short summary of the course..."
+              class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-emerald-700"></textarea>
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3">
+            <p id="courseFormStatus" class="text-xs text-stone-600"></p>
+            <div class="flex items-center gap-2">
+              <button id="cancelEditCourseBtn" type="button"
+                class="hidden px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-stone-700 transition">
+                Cancel Edit
+              </button>
+              <button id="saveCourseBtn" type="submit"
+                class="px-4 py-2 text-xs font-medium rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white transition">
+                Add Course
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <p id="coursesListStatus" class="text-xs text-stone-600"></p>
+        <div id="coursesAdminList" class="space-y-3"></div>
+      </section>
+
+      <!-- Inquiries Viewer -->
+      <section class="glass-card border border-stone-200/80 rounded-2xl p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/70 pb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Submitted Inquiries</h2>
+            <p class="text-xs text-stone-600 mt-0.5">Messages sent through the site inquiry form.</p>
+          </div>
+          <button id="refreshInquiriesBtn" type="button"
+            class="px-3.5 py-2 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">
+            Refresh Inquiries
+          </button>
+        </div>
+
+        <p id="inquiriesStatus" class="text-xs text-stone-600"></p>
+        <div id="inquiriesList" class="space-y-4"></div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = 'https://gkzeziivwjrvyaoddjio.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_RW3sE2r9SJV-VXPrmDwttQ_7SO3UNJD';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginSection = document.getElementById('loginSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const loginError = document.getElementById('loginError');
+    const adminUserLabel = document.getElementById('adminUserLabel');
+
+    // Settings elements
+    const settingsForm = document.getElementById('settingsForm');
+    const settingBrandName = document.getElementById('settingBrandName');
+    const settingHeroBadge = document.getElementById('settingHeroBadge');
+    const settingHeroTitle = document.getElementById('settingHeroTitle');
+    const settingHeroSubtitle = document.getElementById('settingHeroSubtitle');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const settingsStatus = document.getElementById('settingsStatus');
+
+    // Topics elements
+    const topicForm = document.getElementById('topicForm');
+    const topicIdInput = document.getElementById('topicId');
+    const topicTitleInput = document.getElementById('topicTitle');
+    const topicSummaryInput = document.getElementById('topicSummary');
+    const topicYoutubeUrlInput = document.getElementById('topicYoutubeUrl');
+    const saveTopicBtn = document.getElementById('saveTopicBtn');
+    const cancelEditTopicBtn = document.getElementById('cancelEditTopicBtn');
+    const topicFormStatus = document.getElementById('topicFormStatus');
+    const topicsListStatus = document.getElementById('topicsListStatus');
+    const topicsAdminList = document.getElementById('topicsAdminList');
+    const cachedTopicsMap = new Map();
+
+    // Inquiries elements
+    const inquiriesStatus = document.getElementById('inquiriesStatus');
+    const inquiriesList = document.getElementById('inquiriesList');
+
+    // Course elements
+    const courseForm = document.getElementById('courseForm');
+    const courseIdInput = document.getElementById('courseId');
+    const courseTitleInput = document.getElementById('courseTitle');
+    const courseLevelInput = document.getElementById('courseLevel');
+    const courseDurationInput = document.getElementById('courseDuration');
+    const courseDescriptionInput = document.getElementById('courseDescription');
+    const saveCourseBtn = document.getElementById('saveCourseBtn');
+    const cancelEditCourseBtn = document.getElementById('cancelEditCourseBtn');
+    const courseFormStatus = document.getElementById('courseFormStatus');
+    const coursesListStatus = document.getElementById('coursesListStatus');
+    const coursesAdminList = document.getElementById('coursesAdminList');
+    const cachedCoursesMap = new Map();
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function formatDate(isoString) {
+      if (!isoString) return '';
+      const date = new Date(isoString);
+      return Number.isNaN(date.getTime()) ? isoString : date.toLocaleString();
+    }
+
+    function getYouTubeId(url) {
+      if (!url) return null;
+      const match = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    // --- Site Settings ---
+    async function loadSiteSettingsAdmin() {
+      settingsStatus.textContent = 'Loading settings...';
+      const { data, error } = await db
+        .from('site_settings')
+        .select('brand_name, hero_badge, hero_title, hero_subtitle')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (error) {
+        settingsStatus.textContent = `Unable to load settings: ${error.message}`;
+        return;
+      }
+
+      if (data) {
+        settingBrandName.value = data.brand_name || '';
+        settingHeroBadge.value = data.hero_badge || '';
+        settingHeroTitle.value = data.hero_title || '';
+        settingHeroSubtitle.value = data.hero_subtitle || '';
+      }
+      settingsStatus.textContent = '';
+    }
+
+    settingsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      saveSettingsBtn.disabled = true;
+      settingsStatus.textContent = 'Saving...';
+
+      const payload = {
+        id: 1,
+        brand_name: settingBrandName.value.trim(),
+        hero_badge: settingHeroBadge.value.trim(),
+        hero_title: settingHeroTitle.value.trim(),
+        hero_subtitle: settingHeroSubtitle.value.trim(),
+        updated_at: new Date().toISOString()
+      };
+
+      const { error } = await db.from('site_settings').upsert(payload);
+      saveSettingsBtn.disabled = false;
+
+      if (error) {
+        settingsStatus.textContent = `Save failed: ${error.message}`;
+        return;
+      }
+
+      settingsStatus.textContent = 'Header & Hero text saved! Refresh the main site to see changes.';
+    });
+
+    // --- Mindfulness Insights CRUD ---
+    function resetTopicForm() {
+      topicIdInput.value = '';
+      topicForm.reset();
+      saveTopicBtn.textContent = 'Add Insight';
+      cancelEditTopicBtn.classList.add('hidden');
+      topicFormStatus.textContent = '';
+    }
+
+    function startEditTopic(id) {
+      const t = cachedTopicsMap.get(String(id));
+      if (!t) return;
+      topicIdInput.value = t.id;
+      topicTitleInput.value = t.title || '';
+      topicSummaryInput.value = t.summary || '';
+      topicYoutubeUrlInput.value = t.youtube_url || '';
+      saveTopicBtn.textContent = 'Update Insight';
+      cancelEditTopicBtn.classList.remove('hidden');
+      topicFormStatus.textContent = `Editing: ${t.title}`;
+      topicForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function deleteTopic(id, title) {
+      if (!window.confirm(`Delete insight "${title}"?`)) return;
+      topicFormStatus.textContent = 'Deleting insight...';
+      const { error } = await db.from('mindfulness_topics').delete().eq('id', id);
+      if (error) {
+        topicFormStatus.textContent = `Delete failed: ${error.message}`;
+        return;
+      }
+      if (String(topicIdInput.value) === String(id)) resetTopicForm();
+      topicFormStatus.textContent = 'Insight deleted.';
+      await loadTopicsAdmin();
+    }
+
+    async function loadTopicsAdmin() {
+      topicsListStatus.textContent = 'Loading insights...';
+      topicsAdminList.innerHTML = '';
+      cachedTopicsMap.clear();
+
+      const { data, error } = await db
+        .from('mindfulness_topics')
+        .select('id, title, summary, youtube_url, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        topicsListStatus.textContent = '';
+        topicsAdminList.innerHTML = `<div class="border border-red-200 bg-red-50/70 rounded-xl p-4 text-xs text-red-700">Unable to load insights: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      if (!data || !data.length) {
+        topicsListStatus.textContent = '0 insights found.';
+        return;
+      }
+
+      topicsListStatus.textContent = `${data.length} insight${data.length === 1 ? '' : 's'}.`;
+      data.forEach(t => cachedTopicsMap.set(String(t.id), t));
+
+      topicsAdminList.innerHTML = data.map(t => {
+        const videoId = getYouTubeId(t.youtube_url);
+        const thumbHtml = videoId
+          ? `<img src="https://img.youtube.com/vi/${videoId}/default.jpg" alt="thumb" class="w-16 h-12 rounded object-cover border border-stone-200 shrink-0" />`
+          : '';
+        return `
+          <div class="border border-stone-200/80 bg-white/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3 min-w-0">
+              ${thumbHtml}
+              <div class="space-y-1 min-w-0">
+                <h3 class="text-sm font-semibold text-stone-900">${escapeHtml(t.title)}</h3>
+                <p class="text-xs text-stone-600 leading-relaxed">${escapeHtml(t.summary)}</p>
+                ${t.youtube_url ? `<a href="${escapeAttr(t.youtube_url)}" target="_blank" class="inline-block text-[11px] text-emerald-800 hover:underline truncate max-w-md">${escapeHtml(t.youtube_url)}</a>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="startEditTopic('${escapeAttr(String(t.id))}')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">Edit</button>
+              <button type="button" onclick="deleteTopic('${escapeAttr(String(t.id))}', '${escapeAttr(t.title)}')"
+                class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    topicForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      topicFormStatus.textContent = '';
+      saveTopicBtn.disabled = true;
+
+      const payload = {
+        title: topicTitleInput.value.trim(),
+        summary: topicSummaryInput.value.trim(),
+        youtube_url: topicYoutubeUrlInput.value.trim() || null
+      };
+
+      const existingId = topicIdInput.value.trim();
+      const res = existingId
+        ? await db.from('mindfulness_topics').update(payload).eq('id', existingId)
+        : await db.from('mindfulness_topics').insert(payload);
+
+      saveTopicBtn.disabled = false;
+      if (res.error) {
+        topicFormStatus.textContent = `Save failed: ${res.error.message}`;
+        return;
+      }
+
+      topicFormStatus.textContent = existingId ? 'Insight updated.' : 'Insight added.';
+      resetTopicForm();
+      await loadTopicsAdmin();
+    });
+
+    cancelEditTopicBtn.addEventListener('click', resetTopicForm);
+    document.getElementById('refreshTopicsBtn').addEventListener('click', loadTopicsAdmin);
+
+    // --- Inquiries ---
+    async function loadInquiries() {
+      inquiriesStatus.textContent = 'Loading inquiries...';
+      inquiriesList.innerHTML = '';
+
+      const { data, error } = await db
+        .from('inquiries')
+        .select('id, sender_name, contact_info, message, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        inquiriesStatus.textContent = '';
+        inquiriesList.innerHTML = `<div class="border border-red-200 bg-red-50/70 rounded-xl p-4 text-xs text-red-700">Unable to load inquiries: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      if (!data || !data.length) {
+        inquiriesStatus.textContent = '0 inquiries found.';
+        return;
+      }
+
+      inquiriesStatus.textContent = `${data.length} inquiry${data.length === 1 ? '' : 'ies'} loaded.`;
+      inquiriesList.innerHTML = data.map(item => `
+        <article class="border border-stone-200/80 bg-white/80 rounded-xl p-4 sm:p-5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-semibold text-stone-900">${escapeHtml(item.sender_name)}</h3>
+              <p class="text-xs font-medium text-emerald-800">${escapeHtml(item.contact_info)}</p>
+            </div>
+            <div class="text-right text-xs text-stone-500">
+              ${item.status ? `<span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-medium mr-2">${escapeHtml(item.status)}</span>` : ''}
+              <span>${escapeHtml(formatDate(item.created_at))}</span>
+            </div>
+          </div>
+          <p class="text-sm text-stone-700 whitespace-pre-line leading-relaxed border-t border-stone-200/70 pt-2.5">${escapeHtml(item.message)}</p>
+        </article>
+      `).join('');
+    }
+
+    // --- Courses CRUD ---
+    function resetCourseForm() {
+      courseIdInput.value = '';
+      courseForm.reset();
+      saveCourseBtn.textContent = 'Add Course';
+      cancelEditCourseBtn.classList.add('hidden');
+      courseFormStatus.textContent = '';
+    }
+
+    function startEditCourse(id) {
+      const course = cachedCoursesMap.get(String(id));
+      if (!course) return;
+      courseIdInput.value = course.id;
+      courseTitleInput.value = course.title || '';
+      courseLevelInput.value = course.level || '';
+      courseDurationInput.value = course.duration_text || '';
+      courseDescriptionInput.value = course.description || '';
+      saveCourseBtn.textContent = 'Update Course';
+      cancelEditCourseBtn.classList.remove('hidden');
+      courseFormStatus.textContent = `Editing: ${course.title}`;
+      courseForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function deleteCourse(id, title) {
+      if (!window.confirm(`Delete course "${title}"?`)) return;
+      courseFormStatus.textContent = 'Deleting course...';
+      const { error } = await db.from('courses').delete().eq('id', id);
+      if (error) {
+        courseFormStatus.textContent = `Delete failed: ${error.message}`;
+        return;
+      }
+      if (String(courseIdInput.value) === String(id)) resetCourseForm();
+      courseFormStatus.textContent = 'Course deleted.';
+      await loadCoursesAdmin();
+    }
+
+    async function loadCoursesAdmin() {
+      coursesListStatus.textContent = 'Loading courses...';
+      coursesAdminList.innerHTML = '';
+      cachedCoursesMap.clear();
+
+      const { data, error } = await db
+        .from('courses')
+        .select('id, title, level, duration_text, description, created_at')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) {
+        coursesListStatus.textContent = '';
+        coursesAdminList.innerHTML = `<div class="border border-red-200 bg-red-50/70 rounded-xl p-4 text-xs text-red-700">Unable to load courses: ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      if (!data || !data.length) {
+        coursesListStatus.textContent = '0 courses found.';
+        return;
+      }
+
+      coursesListStatus.textContent = `${data.length} course${data.length === 1 ? '' : 's'}.`;
+      data.forEach(c => cachedCoursesMap.set(String(c.id), c));
+
+      coursesAdminList.innerHTML = data.map(c => `
+        <div class="border border-stone-200/80 bg-white/80 rounded-xl p-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-sm font-semibold text-stone-900">${escapeHtml(c.title)}</h3>
+              ${c.level ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-medium">${escapeHtml(c.level)}</span>` : ''}
+              ${c.duration_text ? `<span class="text-[11px] text-stone-500">${escapeHtml(c.duration_text)}</span>` : ''}
+            </div>
+            <p class="text-xs text-stone-600 leading-relaxed whitespace-pre-line">${escapeHtml(c.description)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="startEditCourse('${escapeAttr(String(c.id))}')"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-stone-700 transition">Edit</button>
+            <button type="button" onclick="deleteCourse('${escapeAttr(String(c.id))}', '${escapeAttr(c.title)}')"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 transition">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    courseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      courseFormStatus.textContent = '';
+      saveCourseBtn.disabled = true;
+
+      const payload = {
+        title: courseTitleInput.value.trim(),
+        level: courseLevelInput.value.trim() || null,
+        duration_text: courseDurationInput.value.trim() || null,
+        description: courseDescriptionInput.value.trim(),
+      };
+
+      const existingId = courseIdInput.value.trim();
+      const res = existingId
+        ? await db.from('courses').update(payload).eq('id', existingId)
+        : await db.from('courses').insert(payload);
+
+      saveCourseBtn.disabled = false;
+      if (res.error) {
+        courseFormStatus.textContent = `Save failed: ${res.error.message}`;
+        return;
+      }
+
+      courseFormStatus.textContent = existingId ? 'Course updated.' : 'Course added.';
+      resetCourseForm();
+      await loadCoursesAdmin();
+    });
+
+    cancelEditCourseBtn.addEventListener('click', resetCourseForm);
+    document.getElementById('refreshCoursesBtn').addEventListener('click', loadCoursesAdmin);
+    document.getElementById('refreshInquiriesBtn').addEventListener('click', loadInquiries);
+    document.getElementById('refreshAllBtn').addEventListener('click', () => {
+      loadSiteSettingsAdmin();
+      loadTopicsAdmin();
+      loadCoursesAdmin();
+      loadInquiries();
+    });
+
+    // --- Auth Flow ---
+    function showAuthenticatedView(user) {
+      loginSection.classList.add('hidden');
+      dashboardSection.classList.remove('hidden');
+      adminUserLabel.textContent = `Signed in as ${user.email}`;
+      loadSiteSettingsAdmin();
+      loadTopicsAdmin();
+      loadCoursesAdmin();
+      loadInquiries();
+    }
+
+    function showLoginView() {
+      dashboardSection.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+      inquiriesList.innerHTML = '';
+      inquiriesStatus.textContent = '';
+      topicsAdminList.innerHTML = '';
+      topicsListStatus.textContent = '';
+      coursesAdminList.innerHTML = '';
+      coursesListStatus.textContent = '';
+      resetTopicForm();
+      resetCourseForm();
+    }
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.textContent = '';
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Sign In';
+
+      if (error) {
+        loginError.textContent = error.message;
+        return;
+      }
+
+      if (data.user) showAuthenticatedView(data.user);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await db.auth.signOut();
+      showLoginView();
+    });
+
+    db.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        showAuthenticatedView(data.session.user);
+      } else {
+        showLoginView();
+      }
+    });
+  </script>
+</body>
+</html>
